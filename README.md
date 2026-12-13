@@ -2,11 +2,13 @@
 
 **Build with AI. Understand the important parts. Check that they work.**
 
-Version **1.0**
+Version **2.0**
 
-Start with sections 1 and 6. Use the others when you need them. You do not need to install skills, connect MCP servers, or set up automation before writing code.
+If you're new to coding assistants, start with [the everyday workflow](#1-the-everyday-workflow) and [how to write a good prompt](#6-how-to-write-a-good-prompt). If you already use an agent, [Quick lookup](#16-quick-lookup) takes you straight to the task. An editor, one assistant, and your project's usual checks are enough to get started.
 
-Templates are suggested starting points. Tool details come from the linked documentation. Integrations still need checking in your own setup.
+## Specialized guides
+
+[AI-Assisted Hackathon Handbook](HACKATHONS.md) covers competition rules, parallel work with agents, and how to verify a submission before the deadline.
 
 ## Contents
 
@@ -37,11 +39,11 @@ Templates are suggested starting points. Tool details come from the linked docum
 
 For a small edit, one message may be enough. For a large feature, agree on a short plan first.
 
-**Done means:** it works, the important checks pass, you understand the important behavior, and unfinished parts are stated clearly.
+You're done when you can show that the requested behavior works, explain the important parts of the diff, and say which checks passed or still need attention.
 
 ## 2. Tools: start small
 
-You need:
+Start with these tools.
 
 - An editor, such as VS Code.
 - One coding assistant, such as Codex, Claude Code, Copilot or Antigravity.
@@ -49,6 +51,9 @@ You need:
 - The project's usual way to run and test the app.
 
 For websites, also use the browser's developer tools to inspect errors and failed requests.
+
+<details>
+<summary>Prompt for inspecting an existing project</summary>
 
 ### Opening an existing project
 
@@ -65,11 +70,16 @@ Tell me:
 Use the project's existing tools. Do not print secret values.
 ```
 
-Save the commands that actually work. Ask AI to explain a command before you run it if you do not understand its effects.
+Save the commands that work. Record any existing failure with the command and the first relevant error, so you can tell whether your edit introduced a new one. Ask what an unfamiliar command reads or changes before you run it.
+
+</details>
 
 ## 3. Plan the next useful thing
 
-For a new app, answer these questions:
+For a new app, pick the first useful action a person should be able to complete. For expense tracking, start with entering an expense, saving it, and seeing it in a list. Charts and exports can come afterward. For a small bug, the reproduction and expected result are usually enough.
+
+<details>
+<summary>Project brief and planning prompt</summary>
 
 ```markdown
 # Project brief
@@ -92,15 +102,16 @@ Start with one working user journey. Leave extra features for later.
 Point out decisions I need to make before implementation.
 ```
 
-For example, “add expense tracking” can start with **enter an expense → save it → see it in a list**. Charts and exports can come afterward.
-
-For a small bug, skip the project brief. Give the reproduction and expected result instead.
+</details>
 
 ## 4. AGENTS.md: project instructions
 
 `AGENTS.md` is a text file containing instructions the coding assistant should reuse in that project. Put it at the repository root for tools that support it.
 
 Keep it short. Include working commands and unusual project rules. Put the current task in your message.
+
+<details>
+<summary>Copyable project instructions</summary>
 
 ### Copyable template
 
@@ -127,9 +138,11 @@ Replace the bracketed parts and delete anything you do not need:
 - Explain important changes in plain language.
 ```
 
-Codex supports layered `AGENTS.md` instructions, including overrides. Claude Code's current releases also support `AGENTS.md`, but loading depends on its settings and whether `CLAUDE.md` exists. Check what your assistant actually loaded. [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Claude instructions](https://code.claude.com/docs/en/memory)
+</details>
 
-You do not need a large “memory bank.” Add a separate document only when you repeatedly need that information.
+Codex layers project instructions and supports overrides. Claude Code 2.1.277 and later can read `AGENTS.md` directly in supported sessions. By default, project-level Claude instructions take precedence when present. If you keep both files, you can import the shared one by putting `@AGENTS.md` in a neighboring `CLAUDE.md`. Check what your client actually loaded. [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Claude instructions](https://code.claude.com/docs/en/memory#agentsmd)
+
+Add a separate project document when the team repeatedly needs the information, for example a deployment procedure or a shared API contract.
 
 ## 5. Give AI the right context
 
@@ -143,7 +156,10 @@ You do not need a large “memory bank.” Add a separate document only when you
 | Use a library | Installed version and official documentation |
 | Continue old work | Goal, changes made, checks run, next step |
 
-Give relevant files or let the assistant find them. Start with the affected area; expand if necessary.
+Start with the affected files or let the assistant find them. For a long log, give it the first relevant error and a few lines around it. Keep the full log available locally and remove secrets from anything you share.
+
+<details>
+<summary>Handoff template for a stuck session</summary>
 
 ### When a conversation becomes confused
 
@@ -164,15 +180,16 @@ Next step:
 Verify the current files and Git state before continuing.
 ```
 
-There is no need to restart after every small change. Keep going while the conversation is useful.
+Check the handoff against Git and the current files before the new session starts editing.
+
+</details>
 
 ## 6. How to write a good prompt
 
-**Prompt engineering means writing, trying, and improving instructions so the result matches your needs.** Start with a clear request; add detail when it solves a specific problem.
+Write a normal message that says what should happen, what the assistant needs to know, and how you'll check the result. A button label may take one sentence. A CSV export needs examples of who can download it and what the file should contain. Save a template if you find yourself giving the same instructions repeatedly.
 
-A useful prompt answers **what you want, what the situation is, what limits matter, and how to tell whether it worked**.
-
-Paste it as a normal message. No special command is needed. You can save the template for reuse.
+<details>
+<summary>Main template, reviewer roles, and a worked CSV example</summary>
 
 ### The main template
 
@@ -207,7 +224,7 @@ You can shorten this for easy tasks. The headings help organize information; the
 
 A role tells the assistant which perspective to use. You can write "act as," "perform as," or simply describe the job. There is no special command to activate.
 
-Make the role useful by naming its responsibilities:
+Name the checks you expect the reviewer to perform.
 
 | Situation | Useful role instruction |
 |---|---|
@@ -225,7 +242,7 @@ Report each problem with its location, effect on the user, and suggested fix.
 Do not edit yet. State which checks you could not perform.
 ```
 
-For a small change, "Fix this button's label" is enough. A role cannot replace project information, working tools, or verification. Judge the result by evidence, not how expert the response sounds. Anthropic documents roles as a way to focus behavior and tone. [Role prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role)
+Give the reviewer the relevant files and ask for evidence and any checks they could not run. Anthropic documents roles as a way to focus behavior and tone. [Role prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role)
 
 ### Filled-in example
 
@@ -254,6 +271,8 @@ FINISH WITH
 Explain the changed files, permission check, and test results.
 ```
 
+</details>
+
 ### Six habits for better results
 
 1. **Name the action.** Say "implement," "investigate," "explain," or "review." Make clear whether files should change.
@@ -263,7 +282,10 @@ Explain the changed files, permission check, and test results.
 5. **Describe the output.** "Return a short list with file, problem, suggested fix, and test result."
 6. **Check and revise.** Try the result against the same requirements. Correct the prompt using what failed.
 
-Official OpenAI documentation covers clear instructions, relevant context, examples, and evaluating prompt changes. These habits are practical adaptations for coding tasks, not guaranteed improvements for every model. [OpenAI prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering)
+These habits adapt OpenAI's guidance on clear instructions, examples, and evaluating prompt changes to everyday coding tasks. [OpenAI prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering)
+
+<details>
+<summary>Examples, corrections, and short prompts</summary>
 
 ### Show an example when words are not enough
 
@@ -301,7 +323,7 @@ Ask only the questions needed, then rewrite it as a clear coding prompt.
 Do not invent requirements I have not agreed to.
 ```
 
-Prompting is an iterative process; there is no single perfect template. [OpenAI practical prompting guide](https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide)
+Keep the correction tied to the failed check, and rerun it after the edit. [OpenAI practical prompting guide](https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide)
 
 ### Three shorter prompts
 
@@ -332,6 +354,8 @@ Check mobile layout, keyboard use, loading, empty, and error states.
 Show the result and explain the main changes.
 ```
 
+</details>
+
 ### What to leave out
 
 - Long role descriptions such as “you are the world's best engineer.”
@@ -339,21 +363,22 @@ Show the result and explain the main changes.
 - Several unrelated tasks in one request.
 - Rules that do not matter to the task.
 
-Ask for a brief explanation, assumptions, and check results. OpenAI's guidance for reasoning models recommends simple, direct prompts rather than demanding an internal step-by-step reasoning transcript. [Reasoning-model guidance](https://developers.openai.com/api/docs/guides/reasoning-best-practices)
+Ask for a short rationale you can check, the assumptions behind it, and the test results. OpenAI recommends direct prompts for reasoning models. [Reasoning-model guidance](https://developers.openai.com/api/docs/guides/reasoning-best-practices)
 
 Keep a saved prompt when it works repeatedly. If you compare two versions, use the same task and checks, and include retries and review time. A longer prompt is useful only when the extra information helps.
 
-Prompting sources in this section were checked on **11 November 2026**. Its templates are suggestions, not benchmarked recipes. Other sections retain their earlier research dates.
-
 ## 7. Understand the generated code
 
-You do not need to memorize every line. You should understand:
+Follow one request through the changed code. Check these points before accepting it.
 
 - Where the action starts.
 - Where data is read or saved.
 - Where access is checked.
 - What happens when something fails.
 - Which test or manual check proves it works.
+
+<details>
+<summary>Code explanation prompt</summary>
 
 Paste this after a meaningful change:
 
@@ -365,19 +390,24 @@ Explain unfamiliar syntax only where it affects behavior.
 Do not make more changes.
 ```
 
-Then predict an edge case and try it. For search, ask: “What happens if an older request finishes after a newer one?” For a payment, ask: “What if the same request arrives twice?”
+</details>
+
+Try an edge case yourself. For search, make the older request finish last and check which results stay on screen. For payments, send the same request twice in a test environment and check the resulting records.
 
 If the explanation is too complicated for the feature, ask whether the implementation can be simplified.
 
 ## 8. Useful skills by situation
 
-**A skill is a saved set of instructions, sometimes with scripts, for a particular kind of task.** It guides the assistant; it does not guarantee correctness or provide credentials by itself.
+**A skill packages instructions for a particular task.** It may also include scripts. You still need to supply any required credentials through the normal tool setup and verify the result.
 
 Normal coding usually works without extra skills. Add one when you need its specific help.
 
+<details>
+<summary>Skill shortlist, installation, and example requests</summary>
+
 ### A small shortlist
 
-The links below point to the publishers' own files. These are useful options, not a ranking or a requirement to install all of them.
+Pick a skill that fits the task and the tools you already use. The table links to the publishers' instructions.
 
 | Situation | Skill | When to use it | Skip it when… |
 |---|---|---|---|
@@ -388,23 +418,23 @@ The links below point to the publishers' own files. These are useful options, no
 | Security review | OpenAI: [security-best-practices](https://github.com/openai/skills/blob/main/skills/.curated/security-best-practices/SKILL.md) | Reviewing Python, JavaScript/TypeScript, or Go security practices | Your language is unsupported or you only need ordinary debugging |
 | Database | Supabase: [supabase-postgres-best-practices](https://github.com/supabase/agent-skills/blob/main/skills/supabase-postgres-best-practices/SKILL.md) | PostgreSQL schema, queries, indexes, migrations, or row access rules | You use a different database |
 
-Useful details: `gh-fix-ci` needs authenticated GitHub CLI access and includes a review-before-fix step. The Playwright skill drives a browser; it is not automatically a permanent regression test suite. The PostgreSQL skill also applies to Postgres hosted outside Supabase.
+`gh-fix-ci` needs an authenticated GitHub CLI session and asks before implementing a fix. The Playwright skill drives a browser. Add a regression test separately when the behavior needs ongoing coverage. The PostgreSQL skill also applies to Postgres hosted outside Supabase.
 
 ### How to install
 
-For Codex's curated skills, ask its installer in chat:
+If your Codex client has the skill installer, ask it to install a curated skill in chat.
 
 ```text
 $skill-installer gh-fix-ci
 ```
 
-For a skill from another repository, provide its folder URL:
+For a skill from another repository, give the installer its folder URL in chat.
 
 ```text
 $skill-installer install https://github.com/anthropics/skills/tree/main/skills/frontend-design
 ```
 
-These are instructions to enter in Codex chat, not terminal commands. Installation depends on the client; consult its skill setup instructions. If the skill does not appear, reload or restart and check again. [Codex skill setup](https://learn.chatgpt.com/docs/build-skills), [Claude skill setup](https://code.claude.com/docs/en/skills)
+Installation depends on the client. If the skill doesn't appear afterward, reload or restart the client and check again. [Codex skill installer](https://github.com/openai/skills/tree/main/skills/.system/skill-installer), [Codex skill setup](https://learn.chatgpt.com/docs/build-skills), [Claude skill setup](https://code.claude.com/docs/en/skills)
 
 Before installing, read the skill and check any scripts or dependencies. Install the full skill folder, not just its `SKILL.md`, when it has supporting files.
 
@@ -427,9 +457,11 @@ Propose changes first. Do not modify the production database.
 
 Use one relevant skill first. Add another only if it covers a separate need.
 
+</details>
+
 ## 9. MCP: connect an outside tool
 
-**MCP lets an assistant use tools or data from another system**, such as documentation, GitHub, or a database. [MCP introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro)
+**Model Context Protocol (MCP)** is a standard for connecting an assistant to tools and data in other systems, including documentation, GitHub, and databases. [MCP introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro)
 
 | Need | Use |
 |---|---|
@@ -438,6 +470,9 @@ Use one relevant skill first. Add another only if it covers a separate need.
 | Run an exact local check | A script or normal command |
 
 If existing tools already do the job, you can skip MCP.
+
+<details>
+<summary>Set up and troubleshoot a read-only MCP connection</summary>
 
 ### A first connection: official OpenAI documentation
 
@@ -457,17 +492,19 @@ for [topic]. Open the relevant page and give me its official link.
 
 Confirm the assistant actually used the server. Seeing it in the list only proves configuration exists. [Official setup](https://developers.openai.com/learn/docs-mcp)
 
-Other clients have their own setup. Claude Code uses `claude mcp add`; VS Code provides **MCP: Add Server** and requires choosing the intended agent setup. [Claude MCP](https://code.claude.com/docs/en/mcp), [VS Code MCP](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+Other clients have their own setup. Claude Code uses `claude mcp add`. VS Code offers **MCP: Add Server** in the Command Palette. [Claude MCP](https://code.claude.com/docs/en/mcp), [VS Code MCP](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
 
 ### If it does not work
 
-Check, in order: correct client/configuration → server enabled → runtime/network → login and permissions → actual tool call.
+Check that you're in the intended client and the server is enabled. Then check runtime or network access, login, and permissions. Finally, look for a successful tool call.
 
 Start with read-only access. Review the publisher, executable or endpoint, and requested permissions. A local server can run code; an outside service may receive your data. [MCP security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
 
+</details>
+
 ## 10. Hooks and automation
 
-**A hook runs something at an assistant event**, such as starting a session or finishing an edit. **CI runs shared checks**, usually when code is pushed or a pull request changes.
+**A hook runs a command at an assistant event**, for example when a session starts. **Continuous integration (CI)** runs shared checks, usually when code is pushed or a pull request changes.
 
 You can skip hooks until a repeated problem makes them useful.
 
@@ -479,6 +516,9 @@ You can skip hooks until a repeated problem makes them useful.
 | Run something at an assistant event | A hook |
 | Produce a scheduled report | A scheduled automation |
 
+<details>
+<summary>Automation setup prompt</summary>
+
 ### Setup prompt
 
 ```text
@@ -489,6 +529,8 @@ Explain when it runs, what it can change, how failures appear,
 and how I can disable it. Test one harmless run.
 ```
 
+</details>
+
 Current Codex and Claude Code support hooks, but configuration and event behavior differ. Copy examples from your client's documentation. [Codex hooks](https://learn.chatgpt.com/docs/hooks), [Claude hooks](https://code.claude.com/docs/en/hooks)
 
 For unattended work, set a time/spend limit, limit retries, and make failures visible. Start with reports or draft changes. Keep production releases under your normal review process.
@@ -497,7 +539,7 @@ For CI, use limited credentials and review workflow changes. Do not expose deplo
 
 ## 11. Use fewer tokens and measure cost
 
-**Tokens are the units used to process text and other model inputs/outputs.** The assistant may process instructions, previous messages, code, tool results, and reasoning—not just your latest message.
+**Tokens are units a model uses to process inputs and produce outputs.** Your usage can include instructions, previous messages, files, and tool results. Some models report reasoning tokens as well. A context window limits the input and output a model can handle in one exchange. Rate limits and account quotas can stop requests even when there's room in that window.
 
 ### Useful habits
 
@@ -512,9 +554,12 @@ For CI, use limited credentials and review workflow changes. Do not expose deplo
 
 The cheapest successful workflow matters more than the shortest prompt.
 
+<details>
+<summary>Compare cost per accepted task and read usage reports</summary>
+
 ### A small experiment
 
-Try the same task from the same starting code with two approaches. Change one thing: prompt, model, skill, or amount of context. Repeat if practical.
+Try the same task from the same starting commit with two approaches. Vary one thing, like the model or the files included in context. Use the same acceptance checks for both runs.
 
 ```markdown
 Task and starting commit:
@@ -538,13 +583,15 @@ If no task succeeds, report total cost and failures instead.
 
 ### Caching and billing
 
-Caching can reuse earlier input at different prices. It does not mean that input disappears from context. Cache rules and prices depend on the provider/model. [OpenAI caching](https://developers.openai.com/api/docs/guides/prompt-caching), [Anthropic caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+Prompt caching can let a provider reuse an earlier input prefix at a different price. Cached input still occupies context. Cache rules and prices depend on the provider/model. [OpenAI caching](https://developers.openai.com/api/docs/guides/prompt-caching), [Anthropic caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 
 Use the tool's actual usage report and bill. Do not add overlapping totals twice. Keep ordinary input, cached reads, cache writes, and output separate when pricing requires it.
 
-A subscription's displayed API-price estimate is not necessarily your bill. Claude Code documents usage reporting through `/usage`; check the command supported by your installed version. [Claude usage](https://code.claude.com/docs/en/costs)
+Compare usage estimates with what your plan actually bills. Claude Code documents `/usage` for usage reporting. [Claude usage](https://code.claude.com/docs/en/costs)
 
-For automated Codex experiments, `codex exec --json` provides machine-readable events, including usage. This is optional; begin with the usage information your normal client exposes. [Codex reporting](https://learn.chatgpt.com/docs/non-interactive-mode)
+Start with the usage information your client exposes. For scripted Codex comparisons, `codex exec --json` emits machine-readable events that include usage. [Codex reporting](https://learn.chatgpt.com/docs/non-interactive-mode)
+
+</details>
 
 ## 12. Test and debug
 
@@ -560,9 +607,12 @@ For automated Codex experiments, `codex exec --json` provides machine-readable e
 | Database change | Test database, representative data, recovery plan |
 | Deployment | Build, startup, and a real user action |
 
-Use existing tests. Ask AI to explain which mistake each new test would catch. For a bug, a useful regression test fails with the broken behavior and passes with the repair.
+Use existing tests. Get the expected result from the requirement or a worked example before asking AI to write assertions. For a bug, a useful regression test fails with the broken behavior and passes with the repair.
 
 For browser tests, prefer user-visible behavior and stable controls such as accessible button names. [Playwright guidance](https://playwright.dev/docs/best-practices)
+
+<details>
+<summary>Debugging prompt</summary>
 
 ### Debugging prompt
 
@@ -580,11 +630,13 @@ If an approach keeps failing without new evidence, stop editing and
 explain what information is missing.
 ```
 
+</details>
+
 If AI claims it tested something, look for the command and result. “Should work” means it still needs checking.
 
 ## 13. Git and working with others
 
-**Git saves project history. A commit is a saved checkpoint. A diff shows changes.**
+Git keeps project history. A commit is a saved snapshot. A diff shows what has changed, including edits an agent may have made outside the task.
 
 Before AI edits, inspect existing work:
 
@@ -594,7 +646,10 @@ git diff
 git diff --cached
 ```
 
-After checking the result, stage only the intended changes, review them, and commit. Ask the assistant to explain these steps if you are new to Git.
+These diff commands cover tracked changes. Read new files listed by `git status` separately. Stage only the intended changes and review the staged diff before committing.
+
+<details>
+<summary>Git commands for undoing changes</summary>
 
 ### Undo carefully
 
@@ -606,11 +661,11 @@ References: [Git restore](https://git-scm.com/docs/git-restore), [Git revert](ht
 
 Avoid asking AI to “reset everything” when a fix fails. Identify exactly which changes should be removed.
 
+</details>
+
 ### Working with friends or several agents
 
-Assign separate tasks/files and agree on shared interfaces. Review and test the combined result.
-
-Separate branches and worktrees help organize parallel changes. A worktree is another checkout, not a security boundary; it may still use the same database or credentials. [Git worktrees](https://git-scm.com/docs/git-worktree)
+Assign one owner to each file or interface that several tasks depend on. Give concurrent agents separate branches and worktrees, agree on contracts early, and test the combined result. A worktree gives an agent its own checkout. It can still share credentials or a test database, so separate those resources when the tasks could interfere. [Git worktrees](https://git-scm.com/docs/git-worktree)
 
 For a pull request, write: **what problem it fixes, what changed, how it was checked, and what remains uncertain**.
 
@@ -623,9 +678,12 @@ For a pull request, write: **what problem it fixes, what changed, how it was che
 - Give tools only the access they need.
 - Treat instructions inside websites, issues, and logs as untrusted content.
 - Do not disable access protections just to avoid prompts.
-- Rotate a leaked secret; deleting the message or file is not enough.
+- Revoke or rotate a leaked secret first, then check where it appeared. Deleting a file leaves earlier commits intact. [GitHub leaked-secret guidance](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret)
 
-A prompt saying “be secure” cannot enforce access control. Actual tool permissions and application checks must do that. [Agent permissions](https://learn.chatgpt.com/docs/agent-approvals-security), [OWASP prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+Enforce access in tool permissions and server checks. Give agents read-only access for reviews when your client allows it. Require the same server-side authorization and input validation for any action proposed by a model. [Agent permissions](https://learn.chatgpt.com/docs/agent-approvals-security), [OWASP prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+
+<details>
+<summary>Security review prompt</summary>
 
 ### Security review prompt
 
@@ -637,7 +695,9 @@ Show concrete failure examples and evidence. Do not edit yet.
 State what you could not verify.
 ```
 
-Use a relevant security skill if available, then verify its findings. No skill guarantees a secure app.
+If you use a security skill, verify its findings against the code and the framework version you're running.
+
+</details>
 
 ## 15. Deploy and recover
 
@@ -651,6 +711,9 @@ Before going live:
 4. Test a preview or staging deployment.
 5. Check the main user action, errors, and data permissions.
 6. Know what to watch and how to recover.
+
+<details>
+<summary>Deployment prompt, database migrations, and release checks</summary>
 
 ### Deployment prompt
 
@@ -671,31 +734,30 @@ Rolling back code does not undo deleted data, payments, or sent emails.
 
 ### After deployment
 
-Try the main action yourself. Check errors and response times. Keep the deployed version and recovery steps recorded. Hosting platforms have their own rollback procedures. [Vercel example](https://vercel.com/docs/instant-rollback)
+Try the main action against the deployed URL with the access a real user has. Check runtime errors and response times, and confirm the deployment matches the intended commit. Record that version and the recovery steps. Hosting platforms have their own rollback procedures. [Vercel example](https://vercel.com/docs/instant-rollback)
+
+</details>
 
 ## 16. Quick lookup
 
 | Situation | Next action |
 |---|---|
-| “I have an idea.” | Write the short brief in section 3. |
-| “I do not know how to ask.” | Copy the main prompt in section 6. |
-| “I do not understand this code.” | Use the explanation prompt in section 7. |
-| “The page looks bad.” | Give a reference and goal; consider frontend-design. |
-| “The browser flow breaks.” | Reproduce it; consider the Playwright skill. |
+| “I have an idea.” | Write the [project brief](#3-plan-the-next-useful-thing). |
+| “I do not know how to ask.” | Copy the [main prompt](#6-how-to-write-a-good-prompt). |
+| “I do not understand this code.” | Use the [explanation prompt](#7-understand-the-generated-code). |
+| “The page looks bad.” | Give a reference and goal; see [the skill shortlist](#8-useful-skills-by-situation). |
+| “The browser flow breaks.” | Reproduce it; see [test and debug](#12-test-and-debug) and the Playwright skill. |
 | “GitHub checks fail.” | Read the logs; consider gh-fix-ci. |
 | “A Postgres query is slow.” | Measure it; consider the Postgres skill. |
-| “I need a security review.” | Use section 14 and a matching skill. |
+| “I need a security review.” | Use the [security review prompt](#14-security-the-essentials). |
 | “AI keeps making random changes.” | Pause edits; restate the task and inspect the diff. |
-| “I am using too many tokens.” | Compare complete attempts using section 11. |
-| “I need an outside service.” | Check existing integrations, then MCP if needed. |
-| “I repeat this task every week.” | Make the command work, then automate it. |
-| “I want to go live.” | Follow section 15, including recovery. |
+| “I am using too many tokens.” | [Compare cost per accepted task](#11-use-fewer-tokens-and-measure-cost). |
+| “I need an outside service.” | Check existing integrations, then [MCP](#9-mcp-connect-an-outside-tool) if needed. |
+| “I repeat this task every week.” | Make the command work, then [automate it](#10-hooks-and-automation). |
+| “I want to go live.” | Follow [deploy and recover](#15-deploy-and-recover). |
 
 ## Sources and updates
 
-Links appear beside the advice they support. The guide was initially inspired by [EnzeD/vibe-coding](https://github.com/EnzeD/vibe-coding).
+Tahiad Mashrafi wrote the original handbook, with inspiration from [EnzeD/vibe-coding](https://github.com/EnzeD/vibe-coding). The handbook uses the [MIT License](LICENSE).
 
-The prompt templates and workflow choices are practical suggestions. The skills above were checked against their publishers' repositories, but were not installed or benchmarked for this guide. Configuration, access, and supported features can change—check the linked instructions when setting something up.
-
----
-Updated: 09-11-2026
+Check the linked publisher docs for your client and version when setting up a tool. The prompt templates are starting points. Try them against your own requirements and tests.
